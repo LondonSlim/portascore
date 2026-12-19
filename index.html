@@ -34,8 +34,8 @@ h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:
 .bats{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:10px}
 .bat{display:flex;align-items:baseline;gap:8px}
 .bat .n{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(25*var(--u));line-height:1.1;text-transform:uppercase;letter-spacing:.02em;flex:1;min-width:0}
-.bat .r{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:calc(30*var(--u));line-height:1}
-.bat .d{font-size:max(11px,calc(13*var(--u)));color:var(--muted);text-align:right;min-width:calc(88*var(--u))}
+.bat .r{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:calc(30*var(--u));line-height:1;flex-shrink:0}
+.bat .d{font-size:max(11px,calc(13*var(--u)));color:var(--muted);text-align:right;min-width:calc(88*var(--u));flex-shrink:0}
 .stats{display:flex;border-left:1px solid var(--line);flex-shrink:0}
 .stat{padding:0 calc(7*var(--u));display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
 .stat b{font-size:max(9px,calc(11*var(--u)));font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -85,7 +85,7 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
 <details id="settings">
 <summary>Settings</summary>
 <form class="set" id="form" autocomplete="off">
-<div class="hint">Up to three feeds. Each refresh uses whichever configured feed has used the smallest share of its daily limit, so the three share the load.</div>
+<div class="hint">Up to three feeds. Each refresh uses whichever configured feed has used the smallest share of its daily limit, so the three share the load. Cricket Live Line: use the path /liveMatches and the app finds the England Test and its scorecard by itself.</div>
 <div id="feeds"></div>
 <label>Auto refresh<select id="f-interval">
 <option value="0">Off</option><option value="2">Every 2 min</option><option value="5">Every 5 min</option><option value="10">Every 10 min</option><option value="15">Every 15 min</option><option value="30">Every 30 min</option>
@@ -138,15 +138,138 @@ function situation(o){
   return `${o.team} ${diff > 0 ? 'lead' : 'trail'} by ${Math.abs(diff)} run${Math.abs(diff)===1?'':'s'} with ${hand} wicket${hand===1?'':'s'} in hand`;
 }
 
-/* TO DO: turn a feed's JSON into the model shape of DEMO above. `slot` is 0, 1 or 2 (which feed it came from).
-   Returns null until that feed's format is known. */
+/* Generic feeds: turn a feed's JSON into the model shape of DEMO above. Returns null for formats not yet set up. */
 function parseFeed(json, slot){ return null; }
+
+/* ---------- Cricket Live Line (cricket-live-line1.p.rapidapi.com) ----------
+   Path /liveMatches: the app finds the England men's Test itself (list fetched at most hourly, 20 minutes while at stumps),
+   then calls /match/{id}/scorecard on every refresh. Path /match/{id}/scorecard: fixed match, no ground or day. */
+const ordinal = n => ['', '1st', '2nd', '3rd', '4th'][n] || (n + 'th');
+const fmtOvers = o => { const s = String(o === undefined || o === null || o === '' ? 0 : o); return s.indexOf('.') >= 0 ? s : s + '.0'; };
+const oversToBalls = o => { const v = parseFloat(o) || 0, w = Math.floor(v + 1e-9); return w * 6 + Math.round((v - w) * 10); };
+const cleanName = n => String(n || '').replace(/\s*\((c|wk|c & wk|wk & c)\)/ig, '').replace(/[†*]/g, '').trim();
+const shortName = n => { const w = n.split(/\s+/); return n.length > 15 && w.length > 1 ? w[0][0] + ' ' + w.slice(1).join(' ') : n; };
+const isEnglandTest = m => m && m.match_type === 'Test' && [m.team_a, m.team_b].some(n => String(n || '').trim().toLowerCase() === 'england');
+
+function dayNumber(dateText){
+  const mm = /^(\d{1,2})-([A-Za-z]{3})/.exec(String(dateText || '')); if (!mm) return 0;
+  const mon = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(mm[2].toLowerCase()); if (mon < 0) return 0;
+  const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let start = new Date(now.getFullYear(), mon, Number(mm[1]));
+  if (start - t0 > 2 * 86400000) start = new Date(now.getFullYear() - 1, mon, Number(mm[1]));
+  const n = Math.round((t0 - start) / 86400000) + 1;
+  return n >= 1 && n <= 5 ? n : 0;
+}
+
+function cllInfo(m){
+  const stumps = !!m.day_stumps || Number(m.test_stumps) === 2;
+  const d = dayNumber(m.match_date);
+  return {id: m.match_id, at: Date.now(), title: m.matchs || 'Test', ground: m.venue || '',
+          day: d ? 'Day ' + d : '', phase: stumps ? 'Stumps' : '', teams: [m.team_a, m.team_b]};
+}
+
+function parseCLL(json, info){
+  const sc = json && json.data && json.data.scorecard; if (!sc) return null;
+  const keys = Object.keys(sc).map(Number).filter(n => n > 0).sort((a, b) => a - b);
+  if (!keys.length) return null;
+  const inns = keys.map(k => sc[k]), cur = inns[inns.length - 1], ct = cur.team;
+  const result = String((json.data && json.data.result) || '').trim();
+  const teams = [];
+  inns.forEach(i => {
+    let t = teams.find(x => x.id === i.team.team_id);
+    if (!t){ t = {id: i.team.team_id, name: i.team.name, short: i.team.short_name, innings: []}; teams.push(t); }
+    t.innings.push(i.team);
+  });
+  if (info && info.teams) info.teams.forEach(n => { if (n && !teams.some(t => t.name.trim().toLowerCase() === String(n).trim().toLowerCase())) teams.push({id: null, name: String(n).trim(), short: '', innings: []}); });
+  const over = !!result;
+  const rows = teams.map(t => {
+    const batting = !over && t.id === ct.team_id;
+    const score = t.innings.length ? t.innings.map(x => Number(x.wicket) >= 10 ? String(x.score) : x.score + '/' + x.wicket + (x.test_declare ? ' d' : '')).join(' & ') : '–';
+    const last = t.innings[t.innings.length - 1];
+    let sub = 'yet to bat';
+    if (last){
+      const n = ordinal(t.innings.length);
+      sub = batting ? n + ' innings · ' + fmtOvers(last.over) + ' overs'
+          : Number(last.wicket) >= 10 ? n + ' innings · all out'
+          : last.test_declare ? n + ' innings · declared'
+          : n + ' innings · ' + fmtOvers(last.over) + ' overs';
+    }
+    return {name: t.name, score, sub, batting};
+  });
+  const bat = teams.find(t => t.id === ct.team_id), opp = teams.find(t => t.id !== null && t.id !== ct.team_id);
+  const sum = t => t ? t.innings.reduce((a, x) => a + Number(x.score), 0) : 0;
+  let sit = '';
+  if (over) sit = result;
+  else if (opp && opp.innings.length){
+    const mk = nm => situation({team: nm, inningsNo: keys.length, ownRuns: sum(bat), oppRuns: sum(opp), wickets: Number(ct.wicket)});
+    sit = mk(bat.name); if (sit.length > 50 && bat.short) sit = mk(bat.short);
+  }
+  const live = !over && Number(ct.wicket) < 10 && !ct.test_declare;
+  const batters = live ? (cur.batsman || []).filter(b => /not out/i.test(b.out_by || '')).slice(0, 2).map(b => ({
+    name: shortName(cleanName(b.name)), runs: b.run + '*',
+    detail: b.ball + (Number(b.ball) === 1 ? ' ball' : ' balls') + ' · ' + b.fours + '×4' + (Number(b.sixes) > 0 ? ' ' + b.sixes + '×6' : '')
+  })) : [];
+  const balls = oversToBalls(ct.over);
+  const rr = live && balls ? (Number(ct.score) / (balls / 6)).toFixed(2) : '–';
+  const part = cur.partnership || [], stand = live && part.length ? String(part[part.length - 1].run) : '–';
+  return {
+    title: (info && info.title) || 'Test', ground: (info && info.ground) || '',
+    day: (info && info.day) || '', phase: over ? 'Result' : (info && info.phase) || '',
+    teams: rows, situation: sit, batters,
+    overs: live ? fmtOvers(ct.over) : '–', rr, stand,
+    updated: new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})
+  };
+}
+
+function problem(slot, res){
+  const n = slot + 1;
+  if (res.status === 401 || res.status === 403) return 'Feed ' + n + ': RapidAPI refused the request. Check the key, host and that you are subscribed to the plan.';
+  if (res.status === 429) return 'Feed ' + n + ': RapidAPI says its request limit has been reached.';
+  if (!res.ok) return 'Feed ' + n + ' returned an error (HTTP ' + res.status + ').';
+  return '';
+}
+async function call(slot, path){
+  const f = settings.feeds[slot];
+  path = path.startsWith('/') ? path : '/' + path;
+  bump(slot); lastFetch = Date.now();
+  const res = await fetch('https://' + f.host + path, {headers:{'X-RapidAPI-Key': f.key, 'X-RapidAPI-Host': f.host}});
+  const text = await res.text();
+  lastRaw = '// Feed ' + (slot + 1) + ': ' + f.host + path + '\n' + text; store.set('ct_raw', lastRaw.slice(0, 200000));
+  return {res, text};
+}
+async function callJSON(slot, path){
+  const r = await call(slot, path), p = problem(slot, r.res);
+  if (p) throw {say: p};
+  try { return JSON.parse(r.text); } catch(e){ throw {say: 'Feed ' + (slot + 1) + ' did not return JSON.'}; }
+}
+async function fetchCLL(slot){
+  const f = settings.feeds[slot], fixed = /^\/?match\/(\d+)/i.exec(f.path);
+  let info = store.get('ct_cll', null);
+  if (fixed){
+    if (!info || String(info.id) !== fixed[1]) info = {id: fixed[1]};
+  } else {
+    const ttl = info && info.phase === 'Stumps' ? 20 * 60000 : 60 * 60000;
+    if (!info || !info.id || Date.now() - info.at > ttl){
+      try {
+        const list = await callJSON(slot, f.path), all = (list && list.data) || [];
+        const eng = Array.isArray(all) ? all.filter(isEnglandTest) : [];
+        const m = eng.find(x => x.match_status === 'Live') || eng[0];
+        if (!m) throw {say: "No England men's Test is on the feed just now."};
+        info = cllInfo(m); store.set('ct_cll', info);
+      } catch(e){ if (!(info && info.id)) throw e; }
+    }
+  }
+  const json = await callJSON(slot, '/match/' + info.id + '/scorecard');
+  const parsed = parseCLL(json, info);
+  if (!parsed) throw {say: 'Feed ' + (slot + 1) + ': the scorecard was not in the expected format. Press "Copy last raw response" and send it to Claude.'};
+  return parsed;
+}
 
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function render(){
   const m = model;
   $('title').textContent = m.title; $('ground').textContent = m.ground;
-  $('day').textContent = m.day; $('phase').textContent = m.phase;
+  $('day').textContent = m.day; $('day').style.display = m.day ? '' : 'none'; $('phase').textContent = m.phase; $('phase').style.display = m.phase ? '' : 'none';
   const teams = $('teams'); teams.replaceChildren();
   m.teams.forEach(t => {
     const row = el('div', 'team' + (t.batting ? '' : ' off'));
@@ -186,20 +309,18 @@ async function refresh(){
   if (!any){ say('Add a feed in Settings. Showing demo data.'); render(); return; }
   if (best < 0){ say('Every feed has reached its daily limit. Last data shown.'); render(); return; }
   const f = settings.feeds[best];
-  bump(best); lastFetch = Date.now(); say('Refreshing…');
+  say('Refreshing…');
   try {
-    const path = f.path.startsWith('/') ? f.path : '/' + f.path;
-    const res = await fetch('https://' + f.host + path, {headers:{'X-RapidAPI-Key': f.key, 'X-RapidAPI-Host': f.host}});
-    const text = await res.text(); lastRaw = '// Feed ' + (best+1) + ': ' + f.host + path + '\n' + text; store.set('ct_raw', lastRaw.slice(0, 200000));
-    if (res.status === 401 || res.status === 403){ say('Feed ' + (best+1) + ': RapidAPI refused the request. Check the key, host and that you are subscribed to the plan.'); render(); return; }
-    if (res.status === 429){ say('Feed ' + (best+1) + ': RapidAPI says its request limit has been reached.'); render(); return; }
-    if (!res.ok){ say('Feed ' + (best+1) + ' returned an error (HTTP ' + res.status + ').'); render(); return; }
-    let json; try { json = JSON.parse(text); } catch(e){ say('Feed ' + (best+1) + ' did not return JSON.'); render(); return; }
-    const parsed = parseFeed(json, best);
-    if (!parsed){ say('Feed ' + (best+1) + ' connected, but its format is not set up yet. Open Settings, press "Copy last raw response" and send it to Claude.'); render(); return; }
+    let parsed;
+    if (/cricket-live-line/i.test(f.host)) parsed = await fetchCLL(best);
+    else {
+      const json = await callJSON(best, f.path);
+      parsed = parseFeed(json, best);
+      if (!parsed) throw {say: 'Feed ' + (best+1) + ' connected, but its format is not set up yet. Open Settings, press "Copy last raw response" and send it to Claude.'};
+    }
     model = parsed; isDemo = false; say('');
   } catch(e){
-    say('Feed ' + (best+1) + ': the browser could not reach it. You may be offline, or the browser blocked the request.');
+    say(e && e.say ? e.say : 'Feed ' + (best+1) + ': the browser could not reach it. You may be offline, or the browser blocked the request.');
   }
   render();
 }
@@ -226,7 +347,7 @@ function buildForm(){
     fs.append(
       field('RapidAPI key', 'k' + i, 'password', f.key),
       field('RapidAPI host (X-RapidAPI-Host)', 'h' + i, 'text', f.host, {placeholder:'something.p.rapidapi.com', autocapitalize:'off'}),
-      field('Endpoint path', 'p' + i, 'text', f.path, {placeholder:'/matches/live', autocapitalize:'off'}),
+      field('Endpoint path', 'p' + i, 'text', f.path, {placeholder:'/liveMatches', autocapitalize:'off'}),
       field('Daily request limit', 'l' + i, 'number', f.limit, {min:1, max:10000, inputMode:'numeric'})
     );
     box.append(fs);
