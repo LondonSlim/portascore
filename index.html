@@ -96,6 +96,16 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
   .stat{flex:1}.stat b{font-size:max(10px,calc(12*var(--u)))}.stat span{font-size:calc(32*var(--u))}
   .foot{margin-top:auto;padding-top:calc(16*var(--u))}
 }
+.mini{display:none}
+#ticker.mm{display:flex;flex-direction:column;justify-content:center;min-height:100vh;padding:calc(10*var(--u)) calc(18*var(--u))}
+#ticker.mm>header,#ticker.mm>.teams,#ticker.mm>.sit,#ticker.mm>.bottom,#ticker.mm>.extra,#ticker.mm>.foot{display:none!important}
+#ticker.mm .mini{display:flex;flex-direction:column;gap:calc(4*var(--u));cursor:pointer}
+#ticker.mm .msg{margin-top:2px;font-size:11px;min-height:13px;line-height:13px}
+.mmrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.mmname{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(30*var(--u));line-height:1.1;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mmscore{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:calc(40*var(--u));line-height:1;white-space:nowrap;flex-shrink:0}
+.mmsit{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(24*var(--u));line-height:1.2;color:var(--gold);white-space:nowrap;overflow:hidden;padding:2px 0}
+.mmsit.wk{color:#fff;background:#B3261E;text-align:center;padding:2px 6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -120,11 +130,13 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
 </div>
 </div>
 <div class="extra" id="extra"></div>
+<div class="mini" id="mini" title="Click to refresh"><div class="mmrow"><div class="mmname" id="mmname"></div><div class="mmscore" id="mmscore"></div></div><div class="mmsit" id="mmsit"></div></div>
 <div class="foot">
 <div class="small" id="updated"></div>
 <div class="fbtns">
 <button id="cog" class="icon" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <button id="pop" class="icon" type="button" aria-label="Float on top" title="Float on top of other windows" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor"/></svg></button>
+<button id="pop2" class="icon" type="button" aria-label="Float on top, mini mini" title="Float on top: mini mini (team, score, situation)" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h6"/></svg></button>
 <button id="refresh" type="button">Refresh</button>
 </div>
 </div>
@@ -134,7 +146,7 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
 
 <section id="settings" hidden>
 <form class="set" id="form" autocomplete="off">
-<div class="hint">Up to three feeds. Each refresh uses whichever configured feed has used the smallest share of its daily limit, so the three share the load. Cricket Live Line: use the path /home and the app finds the England Test and its scorecard by itself.</div>
+<div class="hint">Up to three feeds. Each refresh uses whichever configured feed has used the smallest share of its daily limit, so the three share the load. Cricket Live Line: use the path /home and the app finds the England Test and its scorecard by itself. Cricket Live Line Advance (host cricket-live-line-advance.p.rapidapi.com): use the path /matches?status=3&amp;per_paged=50&amp;paged=1 and the app finds the England Test and its statistics by itself.</div>
 <div id="feeds"></div>
 <label>Auto refresh<select id="f-interval">
 <option value="0">Off</option><option value="2">Every 2 min</option><option value="5">Every 5 min</option><option value="10">Every 10 min</option><option value="15">Every 15 min</option><option value="30">Every 30 min</option>
@@ -362,6 +374,157 @@ async function fetchCLL(slot, force){
   return parsed;
 }
 
+/* ---------- Cricket Live Line Advance (cricket-live-line-advance.p.rapidapi.com) ----------
+   Path /matches?status=3&per_paged=50&paged=1: the app finds the England men's Test in that list (day, stumps, ground, result),
+   then calls /matches/{id}/statistics on every refresh: innings, fall of wickets, partnerships (batsmen at the wicket) and a players table. */
+const ADV_HOST = /cricket-live-line-advance/i;
+const normOvers = o => { const s = String(o === undefined || o === null || o === '' ? 0 : o), a = s.split('.'), w = Number(a[0]) || 0, b = Number((a[1] || '0')[0]) || 0; return b >= 6 ? (w + 1) + '.0' : w + '.' + b; };
+const isEngTestAdv = it => it && /^test$/i.test(String(it.format_str || '')) && [it.teama && it.teama.name, it.teamb && it.teamb.name].some(n => String(n || '').trim().toLowerCase() === 'england');
+const advDone = it => it.status === 2 || /won by|match drawn|match tied|abandoned|no result/i.test(String(it.status_note || '')) || !!String(it.result || '').trim();
+const advWindow = it => { const now = Date.now(), a = Number(it.timestamp_start) * 1000, b = Number(it.timestamp_end) * 1000; return isFinite(a) && isFinite(b) && now >= a - 86400000 && now <= b + 2 * 86400000; };
+function advInfo(it){
+  const note = String(it.status_note || ''), fin = advDone(it);
+  const dm = /Day\s*(\d)/i.exec(note);
+  let d = dm ? Number(dm[1]) : 0;
+  if (!d){ const a = Number(it.timestamp_start) * 1000; if (isFinite(a)){ const n = Math.floor((Date.now() - a) / 86400000) + 1; if (n >= 1 && n <= 5) d = n; } }
+  const gs = String(it.game_state_str || '');
+  const phase = /stumps|lunch|tea|drinks|innings break|rain|light|delay|interrupt|break|dinner/i.test(gs) ? gs : (/^\s*stumps/i.test(note) ? 'Stumps' : '');
+  const sub = String(it.subtitle || ''), title = /match/i.test(sub) ? sub.replace(/match/i, 'Test') : 'Test';
+  const decl = {};
+  [it.teama, it.teamb].forEach(t => { if (t) decl[t.team_id] = String(t.scores_full || '').split('&').map(p => /\/\d+d\b/i.test(p)); });
+  const res = /won by|match drawn|match tied|abandoned|no result/i.test(note) ? note : String(it.result || '').trim();
+  return {id: it.match_id, at: Date.now(), title, ground: it.venue ? [it.venue.name, it.venue.location].filter(Boolean).join(', ') : '',
+          day: fin ? '' : (d ? 'Day ' + d : ''), phase, finished: fin, result: res || (fin ? 'Match finished' : ''),
+          teams: [it.teama, it.teamb].filter(Boolean).map(t => ({id: t.team_id, name: String(t.name || '').trim(), short: t.short_name || ''})), decl};
+}
+
+function parseADV(json, info){
+  const d = json && json.response; if (!d || !Array.isArray(d.innings)) return null;
+  const inns = d.innings.filter(i => i && i.batting_team_id !== undefined).sort((a, b) => a.number - b.number);
+  if (!inns.length) return null;
+  const P = {}; (d.players || []).forEach(p => { P[p.player_id] = cleanName(p.name); });
+  const T = {}; (d.teams || []).forEach(t => { T[t.team_id] = {id: t.team_id, name: String(t.name || '').trim(), short: t.short_name || ''}; });
+  (info.teams || []).forEach(t => { if (!T[t.id]) T[t.id] = t; });
+  const cur = inns[inns.length - 1], over = !!info.finished;
+  const teams = [];
+  inns.forEach(i => {
+    let t = teams.find(x => x.id === i.batting_team_id);
+    if (!t){ const b = T[i.batting_team_id] || {name: 'Team', short: ''}; t = {id: i.batting_team_id, name: b.name, short: b.short, innings: []}; teams.push(t); }
+    t.innings.push(i);
+  });
+  (info.teams || []).forEach(x => { if (!teams.some(t => t.id === x.id)) teams.push({id: x.id, name: x.name, short: x.short, innings: []}); });
+  const live = !over && cur.status === 3 && Number(cur.wickets) < 10;
+  const rows = teams.map(t => {
+    const batting = live && t.id === cur.batting_team_id;
+    const score = t.innings.length ? t.innings.map(i => Number(i.wickets) >= 10 ? String(i.runs) : i.runs + '/' + i.wickets).join(' & ') : '–';
+    const last = t.innings[t.innings.length - 1], idx = t.innings.length - 1;
+    let sub = 'yet to bat';
+    if (last){
+      const n = ordinal(t.innings.length), dec = ((info.decl || {})[t.id] || [])[idx];
+      sub = batting ? n + ' innings · ' + fmtOvers(normOvers(last.overs)) + ' overs'
+          : Number(last.wickets) >= 10 ? n + ' innings · all out'
+          : dec ? n + ' innings · declared'
+          : n + ' innings · ' + fmtOvers(normOvers(last.overs)) + ' overs';
+    }
+    return {name: t.name, score, sub, batting};
+  });
+  const bat = teams.find(t => t.id === cur.batting_team_id), opp = teams.find(t => t.id !== cur.batting_team_id && t.innings.length);
+  const sum = t => t ? t.innings.reduce((a, x) => a + Number(x.runs), 0) : 0;
+  let sit = '';
+  if (over) sit = info.result;
+  else if (opp){
+    const mk = nm => situation({team: nm, inningsNo: inns.length, ownRuns: sum(bat), oppRuns: sum(opp), wickets: Number(cur.wickets)});
+    sit = mk(bat.name); if (sit.length > 50 && bat.short) sit = mk(bat.short);
+  }
+  const part = (cur.statistics && cur.statistics.partnership) || [], lastp = part[part.length - 1];
+  let batters = [];
+  if (live && lastp){
+    const tot = {};
+    part.forEach(p => (p.batsmen || []).forEach(b => { const x = tot[b.batsman_id] || (tot[b.batsman_id] = {runs: 0, balls: 0, fours: 0, sixes: 0}); x.runs += b.runs; x.balls += b.balls_faced; x.fours += b.fours; x.sixes += b.sixes; }));
+    batters = (lastp.batsmen || []).filter(b => b.batsman_notout === 1).slice(0, 2).map(b => {
+      const x = tot[b.batsman_id], sr = x.balls ? (x.runs * 100 / x.balls).toFixed(1) : '';
+      return {name: shortName(P[b.batsman_id] || 'Batter'), runs: String(x.runs),
+        detail: x.balls + (x.balls === 1 ? ' ball' : ' balls') + ' · ' + x.fours + '×4',
+        six: (x.sixes > 0 ? ' · ' + x.sixes + '×6' : '') + (sr ? ' · SR ' + sr : '')};
+    });
+  }
+  const ov = normOvers(cur.overs), balls = oversToBalls(ov);
+  const rr = live && balls ? (Number(cur.runs) / (balls / 6)).toFixed(2) : '–';
+  const stand = live && lastp ? String(lastp.runs) : '–';
+  const fows = cur.fows || [];
+  let last = '', fow = '';
+  if (fows.length){
+    const f = fows[fows.length - 1];
+    last = (P[f.batsman_id] || 'Batter') + ' ' + f.runs + (f.how_out ? ', ' + String(f.how_out).trim() : '');
+    fow = fows.map(f => (P[f.batsman_id] || 'Batter').split(' ').pop() + ' ' + f.score_at_dismissal + '-' + f.order).join(' · ');
+  }
+  return {
+    last, fow, wkts: Number(cur.wickets), inn: inns.length,
+    title: info.title || 'Test', ground: info.ground || '', day: info.day || '', phase: over ? 'Result' : info.phase || '',
+    teams: rows, situation: sit, batters, overs: live ? fmtOvers(ov) : '–', rr, stand, updated: stamp()
+  };
+}
+
+async function fetchADV(slot, force){
+  const f = settings.feeds[slot], fixed = /^\/?matches\/(\d+)/i.exec(f.path);
+  const fin = store.get('ct_final_adv', null), holding = !!(fin && Date.now() - fin.at < HOLD);
+  const readList = async () => { const l = await callJSON(slot, f.path); return (l && l.response && l.response.items) || []; };
+  const pickMatch = items => {
+    const eng = (Array.isArray(items) ? items : []).filter(x => isEngTestAdv(x) && advWindow(x) && !(fin && fin.id === x.match_id));
+    return eng.find(x => x.status === 3 && !advDone(x)) || eng.find(x => x.status === 3) || eng[0];
+  };
+  if (!fixed && holding){
+    if (!force && Date.now() - (fin.chk || fin.at) < 3600000) return fin.model;
+    try {
+      const m = pickMatch(await readList());
+      if (!m || advDone(m)){ fin.chk = Date.now(); store.set('ct_final_adv', fin); return fin.model; }
+      store.set('ct_final_adv', null); store.set('ct_adv', advInfo(m));
+    } catch(e){ return fin.model; }
+  }
+  let info = store.get('ct_adv', null);
+  if (!fixed && info && info.none && !force && Date.now() - info.at < 60 * 60000) return NONE();
+  if (fixed){
+    if (!info || String(info.id) !== fixed[1]) info = {id: fixed[1], teams: [], decl: {}};
+  } else {
+    const ttl = info && info.finished ? 60 * 60000 : info && info.phase === 'Stumps' ? 20 * 60000 : 10 * 60000;
+    if (!info || !info.id || force || Date.now() - info.at > ttl){
+      info = await relist(info, readList, pickMatch, slot);
+      if (!info) return NONE();
+    }
+  }
+  let json = await callJSON(slot, '/matches/' + info.id + '/statistics');
+  let d = json && json.response;
+  if (!fixed && d && Array.isArray(d.innings) && d.innings.length && !info.finished){
+    const lastI = d.innings.slice().sort((a, b) => a.number - b.number).pop();
+    if (lastI.status === 2 && Date.now() - info.at > 3 * 60000){
+      try { const n = await relist(info, readList, pickMatch, slot); if (n) info = n; } catch(e){}
+    }
+  }
+  if (d && Array.isArray(d.innings) && !d.innings.length){
+    return {title: info.title || 'Test', ground: info.ground || '', day: '', phase: '', teams: (info.teams || []).map(t => ({name: t.name, score: '–', sub: 'yet to bat', batting: false})),
+      situation: 'Not started yet', batters: [], overs: '–', rr: '–', stand: '–', last: '', fow: '', extras: '', updated: stamp(), none: true};
+  }
+  const parsed = parseADV(json, info);
+  if (!parsed) throw {say: 'Feed ' + (slot + 1) + ': the statistics were not in the expected format. Press "Copy last raw response" and send it to Claude.'};
+  if (parsed.phase === 'Result'){ const old = store.get('ct_final_adv', null); if (!old || old.id !== info.id) store.set('ct_final_adv', {id: info.id, at: Date.now(), model: parsed}); }
+  return parsed;
+}
+/* Re-reads the match list. If the match we were following has dropped out of the live list, asks for its info once to get the result. */
+async function relist(info, readList, pickMatch, slot){
+  const items = await readList();
+  const same = info && info.id ? items.find(x => x.match_id === info.id) : null;
+  if (same){ const n = advInfo(same); store.set('ct_adv', n); return n; }
+  const m = pickMatch(items);
+  if (m){ const n = advInfo(m); store.set('ct_adv', n); return n; }
+  if (info && info.id && !info.finished){
+    try {
+      const j = await callJSON(slot, '/matches/' + info.id + '/info'), r = j && j.response;
+      if (r){ const n = Object.assign({}, info, {at: Date.now(), finished: true, day: '', phase: '', result: String(r.status_note || r.result || 'Match finished')}); store.set('ct_adv', n); return n; }
+    } catch(e){}
+  }
+  store.set('ct_adv', {none: true, at: Date.now()}); return null;
+}
+
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function render(){
   const m = model;
@@ -381,12 +544,17 @@ function render(){
   m.batters.forEach(b => {
     const r = el('div','bat'); const d = el('div','d',b.detail); if (b.six) d.append(el('span','six',b.six)); r.append(el('div','n',b.name), el('div','r',b.runs), d); bats.append(r);
   });
+  const bt = m.teams.find(t => t.batting);
+  $('mmname').textContent = bt ? bt.name : m.title;
+  $('mmscore').textContent = bt ? String(bt.score).split(' & ').pop() : '';
+  const mtxt = wk || m.situation || (m.none ? m.ground : '');
+  $('mmsit').textContent = mtxt; $('mmsit').classList.toggle('wk', !!wk);
   $('overs').textContent = m.overs; $('rr').textContent = m.rr; $('stand').textContent = m.stand;
   const q = store.get('ct_quota', {}); let rem = 0, lim = 0, known = false;
   settings.feeds.forEach((f, i) => { if (isSet(f) && q[i]){ rem += q[i].rem; lim += q[i].lim; known = true; } });
   const x = $('extra'); x.replaceChildren();
   [['Last wicket', m.last], ['Fall of wickets', m.fow]].forEach(([k, v]) => { if (v){ const r = el('div', 'xrow'); r.append(el('b', '', k), el('span', '', v)); x.append(r); } });
-  fitSit();
+  fitSit(); fitMM();
   $('updated').textContent = (isDemo ? 'Demo data' : 'Updated ' + m.updated) + (known ? ' · ' + rem + ' of ' + lim + ' requests left' : '');
 }
 function fitSit(){
@@ -398,7 +566,14 @@ function fitSit(){
   const lines = () => (e.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / (fs * 1.15);
   while (lines() > 1.5 && n++ < 14){ fs -= 1; e.style.fontSize = fs + 'px'; }
 }
-let wktText = '', wktUntil = 0;
+function fitMM(){
+  const e = $('mmsit'); if (!e) return;
+  e.style.fontSize = '';
+  const win = e.ownerDocument.defaultView; if (!win || !e.clientWidth) return;
+  let fs = parseFloat(win.getComputedStyle(e).fontSize), n = 0;
+  while (e.scrollWidth > e.clientWidth + 1 && fs > 11 && n++ < 30){ fs -= 1; e.style.fontSize = fs + 'px'; }
+}
+let wktText = '', wktUntil = 0, seen = {inn: 0, w: 0};
 function triggerWicket(text){
   wktText = 'WICKET · ' + (text || ''); wktUntil = Date.now() + 60000;
   const t = $('ticker'); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
@@ -432,15 +607,20 @@ async function refresh(force){
   say('Refreshing…');
   try {
     let parsed;
-    if (/cricket-live-line/i.test(f.host)) parsed = await fetchCLL(best, force === true);
+    if (ADV_HOST.test(f.host)) parsed = await fetchADV(best, force === true);
+    else if (/cricket-live-line/i.test(f.host)) parsed = await fetchCLL(best, force === true);
     else {
       const json = await callJSON(best, f.path);
       parsed = parseFeed(json, best);
       if (!parsed) throw {say: 'Feed ' + (best+1) + ' connected, but its format is not set up yet. Open Settings, press "Copy last raw response" and send it to Claude.'};
     }
-    const prev = model, wasDemo = isDemo;
+    const wasDemo = isDemo;
     model = parsed; isDemo = false; say('');
-    if (!wasDemo && prev && prev.inn && prev.inn === parsed.inn && parsed.wkts > prev.wkts) triggerWicket(parsed.last);
+    if (parsed.inn){
+      const up = parsed.inn === seen.inn && parsed.wkts > seen.w;
+      if (!wasDemo && up) triggerWicket(parsed.last);
+      if (parsed.inn > seen.inn || up) seen = {inn: parsed.inn, w: parsed.wkts};
+    }
   } catch(e){
     say(e && e.say ? e.say : 'Feed ' + (best+1) + ': the browser could not reach it. You may be offline, or the browser blocked the request.');
   }
@@ -469,7 +649,7 @@ function buildForm(){
     fs.append(
       field('RapidAPI key', 'k' + i, 'password', f.key),
       field('RapidAPI host (X-RapidAPI-Host)', 'h' + i, 'text', f.host, {placeholder:'something.p.rapidapi.com', autocapitalize:'off'}),
-      field('Endpoint path', 'p' + i, 'text', f.path, {placeholder:'/home', autocapitalize:'off'}),
+      field('Endpoint path', 'p' + i, 'text', f.path, {placeholder:'/home or /matches?status=3&per_paged=50&paged=1', autocapitalize:'off'}),
       field('Daily request limit', 'l' + i, 'number', f.limit, {min:1, max:10000, inputMode:'numeric'})
     );
     box.append(fs);
@@ -504,21 +684,26 @@ if (settings.feeds.some(isSet)) refresh();
 if (!settings.feeds.some(isSet)) $('settings').hidden = false;
 $('cog').addEventListener('click', () => { const s = $('settings'); s.hidden = !s.hidden; if (!s.hidden) s.scrollIntoView({behavior: 'smooth'}); });
 
-/* Float the ticker in its own always-on-top window (Chrome and Edge on a computer). */
-if ('documentPictureInPicture' in window && window.matchMedia('(min-width: 700px)').matches) $('pop').hidden = false;
-$('pop').addEventListener('click', async () => {
+/* Float the ticker in its own always-on-top window (Chrome and Edge on a computer): mini, or mini mini (team, score, situation). */
+if ('documentPictureInPicture' in window && window.matchMedia('(min-width: 700px)').matches){ $('pop').hidden = false; $('pop2').hidden = false; }
+async function floatIt(mini){
   try {
-    const w = await documentPictureInPicture.requestWindow({width: 440, height: 300});
+    const w = await documentPictureInPicture.requestWindow(mini ? {width: 440, height: 120} : {width: 440, height: 300});
     document.head.querySelectorAll('style,link[rel="stylesheet"]').forEach(n => w.document.head.append(n.cloneNode(true)));
-    const t = $('ticker'); t.classList.add('pip'); w.document.body.append(t);
+    const t = $('ticker'); t.classList.add('pip'); if (mini) t.classList.add('mm'); w.document.body.append(t);
     document.body.classList.add('floating'); pipWin = w;
+    w.addEventListener('resize', () => { fitMM(); fitSit(); });
     w.addEventListener('pagehide', () => {
       const tt = w.document.getElementById('ticker'); pipWin = null;
-      if (tt){ tt.classList.remove('pip'); $('slot').append(tt); }
+      if (tt){ tt.classList.remove('pip'); tt.classList.remove('mm'); $('slot').append(tt); }
       document.body.classList.remove('floating'); render();
     });
+    render();
   } catch(e){ say('Your browser would not open a floating window.'); }
-});
+}
+$('mini').addEventListener('click', () => refresh());
+$('pop').addEventListener('click', () => floatIt(false));
+$('pop2').addEventListener('click', () => floatIt(true));
 if ('serviceWorker' in navigator){ try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){} }
 </script>
 </body>
