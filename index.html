@@ -44,7 +44,18 @@ h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:
 .foot button{background:none;border:1px solid #4A61A0;color:var(--text);border-radius:6px;font:inherit;font-size:13px;min-height:36px;padding:0 12px;cursor:pointer}
 .foot button:focus-visible,summary:focus-visible,.set button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .msg{margin-top:8px;font-size:13px;color:var(--gold);min-height:1em}
-details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+[hidden]{display:none!important}
+#settings{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.floating-note{display:none;padding-top:12px}body.floating .floating-note{display:block}
+.fbtns{display:flex;gap:8px;align-items:center}
+.foot .icon{width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#ticker.pip .icon{display:none}
+.team .name,.bat .n{white-space:nowrap}
+.bat .n{overflow:hidden}.bat .d{min-width:0!important}
+.six{display:none}
+.extra{display:none}
+#ticker.idle .bottom,#ticker.idle .extra{display:none!important}
+#ticker.done .bottom{display:none}
 summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display:flex;align-items:center}
 .set{display:flex;flex-direction:column;gap:10px;padding:8px 0 16px}
 .set label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
@@ -54,11 +65,34 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
 .hint{font-size:12px;color:var(--muted);line-height:1.4}
 .set fieldset{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px;margin:0;min-width:0}
 .set legend{font-size:13px;color:var(--text);padding:0 6px}
+@media (max-width:600px) and (orientation:portrait){
+  :root{--u:calc(min(100vw,560px)/440)}
+  .wrap{min-height:100dvh;display:flex;flex-direction:column;padding:calc(18*var(--u)) calc(16*var(--u))}
+  #slot,#ticker{display:flex;flex-direction:column;flex:1}
+  .team{padding:calc(13*var(--u)) 0}
+  .team .name{font-size:calc(24*var(--u))}
+  .team .score{font-size:calc(36*var(--u))}
+  .six{display:inline}
+  .extra{display:flex;flex-direction:column;gap:calc(14*var(--u));margin-top:calc(16*var(--u));padding-top:calc(14*var(--u));border-top:1px solid var(--line)}
+  .xrow b{display:block;font-size:max(10px,calc(12*var(--u)));letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .xrow span{font-size:max(14px,calc(17*var(--u)));line-height:1.35}
+  .sit{text-align:left;text-align-last:left}
+  .bottom{flex-direction:column;padding-top:calc(14*var(--u))}
+  .bats{padding-right:0;gap:calc(12*var(--u))}
+  .bat{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:baseline}
+  .bat .n{grid-column:1;font-size:calc(32*var(--u))}
+  .bat .r{grid-column:2;grid-row:1;font-size:calc(40*var(--u))}
+  .bat .d{grid-column:1 / span 2;text-align:left;min-width:0;font-size:max(12px,calc(15*var(--u)))}
+  .stats{border-left:0;border-top:1px solid var(--line);margin-top:calc(14*var(--u));padding-top:calc(12*var(--u));justify-content:space-around}
+  .stat{flex:1}.stat b{font-size:max(10px,calc(12*var(--u)))}.stat span{font-size:calc(32*var(--u))}
+  .foot{margin-top:auto;padding-top:calc(16*var(--u))}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div id="slot"><div id="ticker">
 <header>
 <div>
 <h1 id="title">1st Test</h1>
@@ -76,14 +110,20 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
 <div class="stat"><b>Stand</b><span id="stand"></span></div>
 </div>
 </div>
+<div class="extra" id="extra"></div>
 <div class="foot">
 <div class="small" id="updated"></div>
+<div class="fbtns">
+<button id="cog" class="icon" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<button id="pop" class="icon" type="button" aria-label="Float on top" title="Float on top of other windows" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor"/></svg></button>
 <button id="refresh" type="button">Refresh</button>
 </div>
+</div>
 <div class="msg" id="msg" role="status"></div>
+</div></div>
+<div class="small floating-note">The ticker is floating in its own window. Close that window to bring it back here.</div>
 
-<details id="settings">
-<summary>Settings</summary>
+<section id="settings" hidden>
 <form class="set" id="form" autocomplete="off">
 <div class="hint">Up to three feeds. Each refresh uses whichever configured feed has used the smallest share of its daily limit, so the three share the load. Cricket Live Line: use the path /liveMatches and the app finds the England Test and its scorecard by itself.</div>
 <div id="feeds"></div>
@@ -93,11 +133,13 @@ summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display
 <div class="hint">Keys are kept only in this browser on this device. Auto refresh pauses while the page is hidden, and a feed stops being used once it reaches its daily limit.</div>
 <div class="row"><button type="submit">Save</button><button type="button" id="copyraw">Copy last raw response</button></div>
 </form>
-</details>
+</section>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
+let pipWin = null;
+const $ = id => document.getElementById(id) || (pipWin && pipWin.document.getElementById(id));
+const idle = () => document.hidden && !pipWin;
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -148,7 +190,7 @@ const ordinal = n => ['', '1st', '2nd', '3rd', '4th'][n] || (n + 'th');
 const fmtOvers = o => { const s = String(o === undefined || o === null || o === '' ? 0 : o); return s.indexOf('.') >= 0 ? s : s + '.0'; };
 const oversToBalls = o => { const v = parseFloat(o) || 0, w = Math.floor(v + 1e-9); return w * 6 + Math.round((v - w) * 10); };
 const cleanName = n => String(n || '').replace(/\s*\((c|wk|c & wk|wk & c)\)/ig, '').replace(/[†*]/g, '').trim();
-const shortName = n => { const w = n.split(/\s+/); return n.length > 15 && w.length > 1 ? w[0][0] + ' ' + w.slice(1).join(' ') : n; };
+const shortName = n => { const w = n.split(/\s+/); return n.length > 11 && w.length > 1 ? w[0][0] + ' ' + w.slice(1).join(' ') : n; };
 const isEnglandTest = m => m && m.match_type === 'Test' && [m.team_a, m.team_b].some(n => String(n || '').trim().toLowerCase() === 'england');
 
 function dayNumber(dateText){
@@ -207,12 +249,24 @@ function parseCLL(json, info){
   const live = !over && Number(ct.wicket) < 10 && !ct.test_declare;
   const batters = live ? (cur.batsman || []).filter(b => /not out/i.test(b.out_by || '')).slice(0, 2).map(b => ({
     name: shortName(cleanName(b.name)), runs: b.run + '*',
-    detail: b.ball + (Number(b.ball) === 1 ? ' ball' : ' balls') + ' · ' + b.fours + '×4' + (Number(b.sixes) > 0 ? ' ' + b.sixes + '×6' : '')
+    detail: b.ball + (Number(b.ball) === 1 ? ' ball' : ' balls') + ' · ' + b.fours + '×4',
+    six: (Number(b.sixes) > 0 ? ' · ' + b.sixes + '×6' : '') + (b.strike_rate ? ' · SR ' + Number(b.strike_rate).toFixed(1) : '')
   })) : [];
   const balls = oversToBalls(ct.over);
   const rr = live && balls ? (Number(ct.score) / (balls / 6)).toFixed(2) : '–';
   const part = cur.partnership || [], stand = live && part.length ? String(part[part.length - 1].run) : '–';
+  const fall = cur.fallwicket || [], nm = x => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+  let last = '', fow = '';
+  if (fall.length){
+    const f = fall[fall.length - 1], who = cleanName(String(f.player).replace(/\s+IMP$/, ''));
+    const bm = (cur.batsman || []).find(b => nm(cleanName(b.name)) === nm(who));
+    const how = bm ? String(bm.out_by || '').replace(/\s+/g, ' ').trim() : '';
+    last = who + (bm ? ' ' + bm.run + ' (' + bm.ball + ')' : '') + (how && !/not out/i.test(how) ? ', ' + how : '') + ' · fell at ' + f.score + '-' + f.wicket + ' (' + fmtOvers(f.over) + ' ov)';
+    fow = fall.slice(-4).map(f => f.wicket + '-' + f.score + ' ' + cleanName(String(f.player).replace(/\s+IMP$/, '')).split(' ').pop() + ' (' + fmtOvers(f.over) + ')').join(' · ');
+  }
+  const ex = /^\s*(\d+)/.exec(ct.extras || '');
   return {
+    last, fow, extras: ex ? ex[1] : '',
     title: (info && info.title) || 'Test', ground: (info && info.ground) || '',
     day: (info && info.day) || '', phase: over ? 'Result' : (info && info.phase) || '',
     teams: rows, situation: sit, batters,
@@ -234,7 +288,11 @@ async function call(slot, path){
   bump(slot); lastFetch = Date.now();
   const res = await fetch('https://' + f.host + path, {headers:{'X-RapidAPI-Key': f.key, 'X-RapidAPI-Host': f.host}});
   const text = await res.text();
-  lastRaw = '// Feed ' + (slot + 1) + ': ' + f.host + path + '\n' + text; store.set('ct_raw', lastRaw.slice(0, 200000));
+  const hv = n => res.headers.get(n);
+  const rem = hv('x-ratelimit-requests-remaining'), lim = hv('x-ratelimit-requests-limit');
+  if (rem !== null && lim !== null && isFinite(rem) && isFinite(lim)){ const q = store.get('ct_quota', {}); q[slot] = {rem: Number(rem), lim: Number(lim)}; store.set('ct_quota', q); }
+  let hdr = ''; try { hdr = [...res.headers].filter(h => /ratelimit|rapidapi/i.test(h[0])).map(h => '// ' + h[0] + ': ' + h[1]).join('\n'); } catch(e){}
+  lastRaw = '// Feed ' + (slot + 1) + ': ' + f.host + path + '\n// headers the page could read:\n' + (hdr || '// (none)') + '\n' + text; store.set('ct_raw', lastRaw.slice(0, 200000));
   return {res, text};
 }
 async function callJSON(slot, path){
@@ -242,32 +300,54 @@ async function callJSON(slot, path){
   if (p) throw {say: p};
   try { return JSON.parse(r.text); } catch(e){ throw {say: 'Feed ' + (slot + 1) + ' did not return JSON.'}; }
 }
-async function fetchCLL(slot){
+const stamp = () => new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+const NONE = () => ({none: true, title: 'No England Test', ground: 'Nothing is on the feed at the moment.', day: '', phase: '', teams: [], situation: '', batters: [], overs: '–', rr: '–', stand: '–', last: '', fow: '', extras: '', updated: stamp()});
+const HOLD = 3 * 86400000;  /* how long a finished match's final scoreboard stays up, with no requests */
+async function fetchCLL(slot, force){
   const f = settings.feeds[slot], fixed = /^\/?match\/(\d+)/i.exec(f.path);
+  const fin = store.get('ct_final', null), holding = !!(fin && Date.now() - fin.at < HOLD);
+  if (!fixed && holding){
+    if (!force && Date.now() - (fin.chk || fin.at) < 3600000) return fin.model;
+    try {
+      const list = await callJSON(slot, f.path), all = (list && list.data) || [];
+      const m = (Array.isArray(all) ? all : []).find(x => isEnglandTest(x) && x.match_status === 'Live' && x.match_id !== fin.id);
+      if (!m){ fin.chk = Date.now(); store.set('ct_final', fin); return fin.model; }
+      store.set('ct_final', null); store.set('ct_cll', cllInfo(m));
+    } catch(e){ return fin.model; }
+  }
   let info = store.get('ct_cll', null);
+  if (!fixed && info && info.none && !force && Date.now() - info.at < 60 * 60000) return NONE();
   if (fixed){
     if (!info || String(info.id) !== fixed[1]) info = {id: fixed[1]};
   } else {
     const ttl = info && info.phase === 'Stumps' ? 20 * 60000 : 60 * 60000;
-    if (!info || !info.id || Date.now() - info.at > ttl){
+    if (!info || !info.id || force || Date.now() - info.at > ttl){
       try {
         const list = await callJSON(slot, f.path), all = (list && list.data) || [];
-        const eng = Array.isArray(all) ? all.filter(isEnglandTest) : [];
+        const eng = Array.isArray(all) ? all.filter(x => isEnglandTest(x) && !(fin && fin.id === x.match_id)) : [];
         const m = eng.find(x => x.match_status === 'Live') || eng[0];
-        if (!m) throw {say: "No England men's Test is on the feed just now."};
+        if (!m){ store.set('ct_cll', {none: true, at: Date.now()}); return NONE(); }
         info = cllInfo(m); store.set('ct_cll', info);
       } catch(e){ if (!(info && info.id)) throw e; }
     }
   }
   const json = await callJSON(slot, '/match/' + info.id + '/scorecard');
+  const sc = json && json.data && json.data.scorecard;
+  if (json && json.status && info.teams && (!sc || !Object.keys(sc).length)){
+    return {title: info.title, ground: info.ground, day: '', phase: '', teams: info.teams.map(n => ({name: String(n).trim(), score: '–', sub: 'yet to bat', batting: false})),
+      situation: 'Not started yet', batters: [], overs: '–', rr: '–', stand: '–', last: '', fow: '', extras: '', updated: stamp(), none: true};
+  }
   const parsed = parseCLL(json, info);
   if (!parsed) throw {say: 'Feed ' + (slot + 1) + ': the scorecard was not in the expected format. Press "Copy last raw response" and send it to Claude.'};
+  if (parsed.phase === 'Result'){ const old = store.get('ct_final', null); if (!old || old.id !== info.id) store.set('ct_final', {id: info.id, at: Date.now(), model: parsed}); }
   return parsed;
 }
 
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function render(){
   const m = model;
+  $('ticker').classList.toggle('idle', !!m.none);
+  $('ticker').classList.toggle('done', m.phase === 'Result');
   $('title').textContent = m.title; $('ground').textContent = m.ground;
   $('day').textContent = m.day; $('day').style.display = m.day ? '' : 'none'; $('phase').textContent = m.phase; $('phase').style.display = m.phase ? '' : 'none';
   const teams = $('teams'); teams.replaceChildren();
@@ -279,12 +359,24 @@ function render(){
   $('sit').textContent = m.situation; $('sit').style.display = m.situation ? '' : 'none';
   const bats = $('bats'); bats.replaceChildren();
   m.batters.forEach(b => {
-    const r = el('div','bat'); r.append(el('div','n',b.name), el('div','r',b.runs), el('div','d',b.detail)); bats.append(r);
+    const r = el('div','bat'); const d = el('div','d',b.detail); if (b.six) d.append(el('span','six',b.six)); r.append(el('div','n',b.name), el('div','r',b.runs), d); bats.append(r);
   });
   $('overs').textContent = m.overs; $('rr').textContent = m.rr; $('stand').textContent = m.stand;
-  const c = counter(); let used = 0, cap = 0;
-  settings.feeds.forEach((f, i) => { if (isSet(f)){ used += c.n[i]; cap += f.limit; } });
-  $('updated').textContent = (isDemo ? 'Demo data' : 'Updated ' + m.updated) + (cap ? ' · ' + used + '/' + cap + ' requests today' : '');
+  const q = store.get('ct_quota', {}); let rem = 0, lim = 0, known = false;
+  settings.feeds.forEach((f, i) => { if (isSet(f) && q[i]){ rem += q[i].rem; lim += q[i].lim; known = true; } });
+  const x = $('extra'); x.replaceChildren();
+  [['Last wicket', m.last], ['Fall of wickets', m.fow], ['Extras', m.extras]].forEach(([k, v]) => { if (v){ const r = el('div', 'xrow'); r.append(el('b', '', k), el('span', '', v)); x.append(r); } });
+  fitSit();
+  $('updated').textContent = (isDemo ? 'Demo data' : 'Updated ' + m.updated) + (known ? ' · ' + rem + ' of ' + lim + ' requests left' : '');
+}
+function fitSit(){
+  const e = $('sit'); if (!e || e.style.display === 'none') return;
+  const win = e.ownerDocument.defaultView; if (!win) return;
+  e.style.fontSize = '';
+  if (win.matchMedia('(max-width:600px) and (orientation:portrait)').matches) return;
+  const cs = win.getComputedStyle(e); let fs = parseFloat(cs.fontSize), n = 0;
+  const lines = () => (e.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / (fs * 1.15);
+  while (lines() > 1.5 && n++ < 14){ fs -= 1; e.style.fontSize = fs + 'px'; }
 }
 function say(t){ $('msg').textContent = t; }
 
@@ -304,7 +396,7 @@ function pick(){
   return {best, any};
 }
 
-async function refresh(){
+async function refresh(force){
   const {best, any} = pick();
   if (!any){ say('Add a feed in Settings. Showing demo data.'); render(); return; }
   if (best < 0){ say('Every feed has reached its daily limit. Last data shown.'); render(); return; }
@@ -312,7 +404,7 @@ async function refresh(){
   say('Refreshing…');
   try {
     let parsed;
-    if (/cricket-live-line/i.test(f.host)) parsed = await fetchCLL(best);
+    if (/cricket-live-line/i.test(f.host)) parsed = await fetchCLL(best, force === true);
     else {
       const json = await callJSON(best, f.path);
       parsed = parseFeed(json, best);
@@ -329,11 +421,11 @@ function schedule(){
   clearInterval(timer); timer = null;
   const mins = Number(settings.interval);
   if (!mins) return;
-  timer = setInterval(() => { if (!document.hidden) refresh(); }, mins * 60000);
+  timer = setInterval(() => { if (!idle()) refresh(); }, mins * 60000);
 }
 document.addEventListener('visibilitychange', () => {
   const mins = Number(settings.interval);
-  if (!document.hidden && mins && Date.now() - lastFetch > mins * 60000) refresh();
+  if (!idle() && mins && Date.now() - lastFetch > mins * 60000) refresh();
 });
 
 function buildForm(){
@@ -365,9 +457,9 @@ $('form').addEventListener('submit', e => {
     })),
     interval: Number($('f-interval').value)
   };
-  store.set('ct_settings', settings); schedule(); say('Saved.'); render();
+  store.set('ct_settings', settings); schedule(); $('settings').hidden = true; render(); refresh();
 });
-$('refresh').addEventListener('click', refresh);
+$('refresh').addEventListener('click', () => refresh(true));
 $('copyraw').addEventListener('click', async () => {
   const raw = lastRaw || store.get('ct_raw', '');
   if (!raw){ say('Nothing to copy yet. Press Refresh first.'); return; }
@@ -376,7 +468,27 @@ $('copyraw').addEventListener('click', async () => {
 });
 
 buildForm(); render(); schedule();
-if (!settings.feeds.some(isSet)) $('settings').open = true;
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSit);
+window.addEventListener('resize', fitSit);
+if (settings.feeds.some(isSet)) refresh();
+if (!settings.feeds.some(isSet)) $('settings').hidden = false;
+$('cog').addEventListener('click', () => { const s = $('settings'); s.hidden = !s.hidden; if (!s.hidden) s.scrollIntoView({behavior: 'smooth'}); });
+
+/* Float the ticker in its own always-on-top window (Chrome and Edge on a computer). */
+if ('documentPictureInPicture' in window && window.matchMedia('(min-width: 700px)').matches) $('pop').hidden = false;
+$('pop').addEventListener('click', async () => {
+  try {
+    const w = await documentPictureInPicture.requestWindow({width: 480, height: 340});
+    document.head.querySelectorAll('style,link[rel="stylesheet"]').forEach(n => w.document.head.append(n.cloneNode(true)));
+    const t = $('ticker'); t.classList.add('pip'); w.document.body.append(t);
+    document.body.classList.add('floating'); pipWin = w;
+    w.addEventListener('pagehide', () => {
+      const tt = w.document.getElementById('ticker'); pipWin = null;
+      if (tt){ tt.classList.remove('pip'); $('slot').append(tt); }
+      document.body.classList.remove('floating'); render();
+    });
+  } catch(e){ say('Your browser would not open a floating window.'); }
+});
 if ('serviceWorker' in navigator){ try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){} }
 </script>
 </body>
