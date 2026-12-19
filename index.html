@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>PortaScore</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1F40">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--u:calc(min(100vw,520px)/520);--bg:#0F1F40;--line:#2A3F73;--text:#F4F6FB;--muted:#AEBBD6;--gold:#ECC048}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:calc(14*var(--u)) calc(18*var(--u))}
+.cond{font-family:'Barlow Condensed',sans-serif}
+.small{font-size:max(11px,calc(12*var(--u)));color:var(--muted)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:calc(10*var(--u))}
+h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(30*var(--u));line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.ground{font-size:max(12px,calc(14*var(--u)));color:var(--muted)}
+.tags{display:flex;gap:6px;flex-shrink:0}
+.tag{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:max(14px,calc(17*var(--u)));letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border:1px solid #4A61A0;border-radius:5px}
+.tag.hot{background:var(--gold);color:#0B1730;border-color:var(--gold);font-weight:700}
+.teams{border-top:1px solid var(--line)}
+.team{display:flex;align-items:center;gap:12px;padding:calc(8*var(--u)) 0;border-bottom:1px solid var(--line)}
+.team .who{flex:1;min-width:0}
+.team .name{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(27*var(--u));line-height:1.1;text-transform:uppercase;letter-spacing:.02em}
+.team .score{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:calc(42*var(--u));line-height:1;white-space:nowrap;text-align:right}
+.team.off .name,.team.off .score{color:#D5DDEE}
+.sit{padding:calc(9*var(--u)) 0;border-bottom:1px solid var(--line);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(25*var(--u));line-height:1.15;color:var(--gold);text-align:justify;text-align-last:justify}
+.bottom{display:flex;align-items:stretch;padding-top:calc(8*var(--u))}
+.bats{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:10px}
+.bat{display:flex;align-items:baseline;gap:8px}
+.bat .n{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:calc(25*var(--u));line-height:1.1;text-transform:uppercase;letter-spacing:.02em;flex:1;min-width:0}
+.bat .r{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:calc(30*var(--u));line-height:1}
+.bat .d{font-size:max(11px,calc(13*var(--u)));color:var(--muted);text-align:right;min-width:calc(88*var(--u))}
+.stats{display:flex;border-left:1px solid var(--line);flex-shrink:0}
+.stat{padding:0 calc(7*var(--u));display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+.stat b{font-size:max(9px,calc(11*var(--u)));font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:calc(22*var(--u));line-height:1}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:calc(8*var(--u))}
+.foot button{background:none;border:1px solid #4A61A0;color:var(--text);border-radius:6px;font:inherit;font-size:13px;min-height:36px;padding:0 12px;cursor:pointer}
+.foot button:focus-visible,summary:focus-visible,.set button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.msg{margin-top:8px;font-size:13px;color:var(--gold);min-height:1em}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.set{display:flex;flex-direction:column;gap:10px;padding:8px 0 16px}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.set input,.set select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:6px;border:1px solid #4A61A0;background:#0B1730;color:var(--text)}
+.set .row{display:flex;gap:10px}.set .row label{flex:1}
+.set button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #4A61A0;background:#17306A;color:var(--text);cursor:pointer}
+.hint{font-size:12px;color:var(--muted);line-height:1.4}
+.set fieldset{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px;margin:0;min-width:0}
+.set legend{font-size:13px;color:var(--text);padding:0 6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<h1 id="title">1st Test</h1>
+<div class="ground" id="ground"></div>
+</div>
+<div class="tags"><div class="tag" id="day"></div><div class="tag hot" id="phase"></div></div>
+</header>
+<div class="teams" id="teams"></div>
+<div class="sit" id="sit"></div>
+<div class="bottom">
+<div class="bats" id="bats"></div>
+<div class="stats">
+<div class="stat"><b>Overs</b><span id="overs"></span></div>
+<div class="stat"><b>RR</b><span id="rr"></span></div>
+<div class="stat"><b>Stand</b><span id="stand"></span></div>
+</div>
+</div>
+<div class="foot">
+<div class="small" id="updated"></div>
+<button id="refresh" type="button">Refresh</button>
+</div>
+<div class="msg" id="msg" role="status"></div>
+
+<details id="settings">
+<summary>Settings</summary>
+<form class="set" id="form" autocomplete="off">
+<div class="hint">Up to three feeds. Each refresh uses whichever configured feed has used the smallest share of its daily limit, so the three share the load.</div>
+<div id="feeds"></div>
+<label>Auto refresh<select id="f-interval">
+<option value="0">Off</option><option value="2">Every 2 min</option><option value="5">Every 5 min</option><option value="10">Every 10 min</option><option value="15">Every 15 min</option><option value="30">Every 30 min</option>
+</select></label>
+<div class="hint">Keys are kept only in this browser on this device. Auto refresh pauses while the page is hidden, and a feed stops being used once it reaches its daily limit.</div>
+<div class="row"><button type="submit">Save</button><button type="button" id="copyraw">Copy last raw response</button></div>
+</form>
+</details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const blank = () => ({key:'', host:'', path:'', limit:100});
+let settings = store.get('ct_settings', {});
+if (!Array.isArray(settings.feeds)){
+  const old = settings;
+  settings = {feeds:[Object.assign(blank(), {key:old.key||'', host:old.host||'', path:old.path||'', limit:old.limit||100}), blank(), blank()], interval: old.interval === undefined ? 10 : old.interval};
+}
+const isSet = f => f.key && f.host && f.path;
+
+/* Sample data (the real Day 2 stumps position) shown until a feed is connected. */
+const DEMO = {
+  title:'1st Test', ground:'The Wanderers Stadium, Johannesburg', day:'Day 2', phase:'Stumps',
+  teams:[
+    {name:'England', score:'372 & 88/2', sub:'2nd innings · 20.0 overs', batting:true},
+    {name:'South Africa', score:'150', sub:'1st innings · all out', batting:false}
+  ],
+  situation:'England lead by 310 runs with 8 wickets in hand',
+  batters:[
+    {name:'Joe Root', runs:'20*', detail:'29 balls · 1×4'},
+    {name:'Asa Tribe', runs:'35*', detail:'52 balls · 4×4'}
+  ],
+  overs:'20.0', rr:'4.40', stand:'56', updated:'18:20'
+};
+let model = DEMO, isDemo = true, lastRaw = '', timer = null, lastFetch = 0;
+
+/* Builds the match situation line. Call only once the second team has batted.
+   o = { team, inningsNo, ownRuns, oppRuns, wickets }  (runs are cumulative across the team's innings) */
+function situation(o){
+  const hand = 10 - o.wickets, diff = o.ownRuns - o.oppRuns;
+  if (o.inningsNo === 4){
+    const need = o.oppRuns - o.ownRuns + 1;
+    return need > 0 ? `${o.team} need ${need} run${need===1?'':'s'} to win with ${hand} wicket${hand===1?'':'s'} in hand` : `${o.team} have won`;
+  }
+  if (diff === 0) return 'Scores level';
+  return `${o.team} ${diff > 0 ? 'lead' : 'trail'} by ${Math.abs(diff)} run${Math.abs(diff)===1?'':'s'} with ${hand} wicket${hand===1?'':'s'} in hand`;
+}
+
+/* TO DO: turn a feed's JSON into the model shape of DEMO above. `slot` is 0, 1 or 2 (which feed it came from).
+   Returns null until that feed's format is known. */
+function parseFeed(json, slot){ return null; }
+
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function render(){
+  const m = model;
+  $('title').textContent = m.title; $('ground').textContent = m.ground;
+  $('day').textContent = m.day; $('phase').textContent = m.phase;
+  const teams = $('teams'); teams.replaceChildren();
+  m.teams.forEach(t => {
+    const row = el('div', 'team' + (t.batting ? '' : ' off'));
+    const who = el('div', 'who'); who.append(el('div','name',t.name), el('div','small',t.sub));
+    row.append(who, el('div','score',t.score)); teams.append(row);
+  });
+  $('sit').textContent = m.situation; $('sit').style.display = m.situation ? '' : 'none';
+  const bats = $('bats'); bats.replaceChildren();
+  m.batters.forEach(b => {
+    const r = el('div','bat'); r.append(el('div','n',b.name), el('div','r',b.runs), el('div','d',b.detail)); bats.append(r);
+  });
+  $('overs').textContent = m.overs; $('rr').textContent = m.rr; $('stand').textContent = m.stand;
+  const c = counter(); let used = 0, cap = 0;
+  settings.feeds.forEach((f, i) => { if (isSet(f)){ used += c.n[i]; cap += f.limit; } });
+  $('updated').textContent = (isDemo ? 'Demo data' : 'Updated ' + m.updated) + (cap ? ' · ' + used + '/' + cap + ' requests today' : '');
+}
+function say(t){ $('msg').textContent = t; }
+
+function today(){ return new Date().toISOString().slice(0,10); }
+function counter(){
+  const c = store.get('ct_count', {});
+  return (c.d === today() && Array.isArray(c.n)) ? c : {d: today(), n: [0,0,0]};
+}
+function bump(i){ const c = counter(); c.n[i]++; store.set('ct_count', c); }
+function pick(){
+  const c = counter(); let best = -1, share = Infinity, any = false;
+  settings.feeds.forEach((f, i) => {
+    if (!isSet(f)) return; any = true;
+    const used = c.n[i] / f.limit;
+    if (used < 1 && used < share){ share = used; best = i; }
+  });
+  return {best, any};
+}
+
+async function refresh(){
+  const {best, any} = pick();
+  if (!any){ say('Add a feed in Settings. Showing demo data.'); render(); return; }
+  if (best < 0){ say('Every feed has reached its daily limit. Last data shown.'); render(); return; }
+  const f = settings.feeds[best];
+  bump(best); lastFetch = Date.now(); say('Refreshing…');
+  try {
+    const path = f.path.startsWith('/') ? f.path : '/' + f.path;
+    const res = await fetch('https://' + f.host + path, {headers:{'X-RapidAPI-Key': f.key, 'X-RapidAPI-Host': f.host}});
+    const text = await res.text(); lastRaw = '// Feed ' + (best+1) + ': ' + f.host + path + '\n' + text; store.set('ct_raw', lastRaw.slice(0, 200000));
+    if (res.status === 401 || res.status === 403){ say('Feed ' + (best+1) + ': RapidAPI refused the request. Check the key, host and that you are subscribed to the plan.'); render(); return; }
+    if (res.status === 429){ say('Feed ' + (best+1) + ': RapidAPI says its request limit has been reached.'); render(); return; }
+    if (!res.ok){ say('Feed ' + (best+1) + ' returned an error (HTTP ' + res.status + ').'); render(); return; }
+    let json; try { json = JSON.parse(text); } catch(e){ say('Feed ' + (best+1) + ' did not return JSON.'); render(); return; }
+    const parsed = parseFeed(json, best);
+    if (!parsed){ say('Feed ' + (best+1) + ' connected, but its format is not set up yet. Open Settings, press "Copy last raw response" and send it to Claude.'); render(); return; }
+    model = parsed; isDemo = false; say('');
+  } catch(e){
+    say('Feed ' + (best+1) + ': the browser could not reach it. You may be offline, or the browser blocked the request.');
+  }
+  render();
+}
+
+function schedule(){
+  clearInterval(timer); timer = null;
+  const mins = Number(settings.interval);
+  if (!mins) return;
+  timer = setInterval(() => { if (!document.hidden) refresh(); }, mins * 60000);
+}
+document.addEventListener('visibilitychange', () => {
+  const mins = Number(settings.interval);
+  if (!document.hidden && mins && Date.now() - lastFetch > mins * 60000) refresh();
+});
+
+function buildForm(){
+  const box = $('feeds'); box.replaceChildren();
+  settings.feeds.forEach((f, i) => {
+    const fs = el('fieldset'); fs.append(el('legend', '', 'Feed ' + (i+1)));
+    const field = (label, id, type, val, extra) => {
+      const l = el('label', '', label); const inp = el('input'); inp.id = id; inp.type = type; inp.value = val;
+      inp.autocomplete = 'off'; inp.spellcheck = false; Object.assign(inp, extra || {}); l.append(inp); return l;
+    };
+    fs.append(
+      field('RapidAPI key', 'k' + i, 'password', f.key),
+      field('RapidAPI host (X-RapidAPI-Host)', 'h' + i, 'text', f.host, {placeholder:'something.p.rapidapi.com', autocapitalize:'off'}),
+      field('Endpoint path', 'p' + i, 'text', f.path, {placeholder:'/matches/live', autocapitalize:'off'}),
+      field('Daily request limit', 'l' + i, 'number', f.limit, {min:1, max:10000, inputMode:'numeric'})
+    );
+    box.append(fs);
+  });
+  $('f-interval').value = String(settings.interval);
+}
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  settings = {
+    feeds: [0,1,2].map(i => ({
+      key: $('k'+i).value.trim(),
+      host: $('h'+i).value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,''),
+      path: $('p'+i).value.trim(),
+      limit: Math.max(1, Number($('l'+i).value) || 100)
+    })),
+    interval: Number($('f-interval').value)
+  };
+  store.set('ct_settings', settings); schedule(); say('Saved.'); render();
+});
+$('refresh').addEventListener('click', refresh);
+$('copyraw').addEventListener('click', async () => {
+  const raw = lastRaw || store.get('ct_raw', '');
+  if (!raw){ say('Nothing to copy yet. Press Refresh first.'); return; }
+  try { await navigator.clipboard.writeText(raw); say('Raw response copied.'); }
+  catch(e){ say('Could not copy. Your browser blocked it.'); }
+});
+
+buildForm(); render(); schedule();
+if (!settings.feeds.some(isSet)) $('settings').open = true;
+if ('serviceWorker' in navigator){ try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){} }
+</script>
+</body>
+</html>
